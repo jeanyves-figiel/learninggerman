@@ -1,0 +1,21 @@
+name: Promote to production
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: "Commit SHA whose staging image to promote"
+        required: true
+concurrency: deploy-production
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha }}
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - name: Deploy the staging image unchanged
+        run: flyctl deploy --config fly.toml --image "registry.fly.io/learninggerman-staging:${{ inputs.sha }}"
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
